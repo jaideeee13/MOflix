@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOflix — Anime Discovery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- About Overlay (slide from right) -->
+<aside id="aboutPanel" class="about-panel" aria-hidden="true">
+    <button id="closeAbout" class="about-close" aria-label="Close about panel">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div class="about-inner">
+        <div class="about-logo">
+            <span class="logo-mo">MO</span><span class="logo-rest">flix</span>
+        </div>
+        <p class="about-tagline">Movies &amp; Anime Discovery</p>
+
+        <div class="about-section">
+            <h3>About</h3>
+            <div class="about-block">
+                <p class="about-label">Presenter</p>
+                <p class="about-value">Jade M. Libao</p>
+                <p class="about-label" style="margin-top:10px;">Course</p>
+                <p class="about-value accent">IPT101 Final Project · 2026</p>
+            </div>
+        </div>
+
+        <div class="about-section">
+            <h3>What is MOflix?</h3>
+            <div class="about-block">
+                <p class="about-body"><strong>MOflix</strong> is a premium anime discovery platform built on two concepts:</p>
+                <div class="concept-row">
+                    <span class="concept-tag">M.O.</span>
+                    <p class="concept-desc"><strong>MyAnimeList & Otaku</strong> — backend data layer integrated with the global MAL network.</p>
+                </div>
+                <div class="concept-row">
+                    <span class="concept-tag">M.O.</span>
+                    <p class="concept-desc"><strong>Mood-Oriented</strong> — discovery engine that filters and recommends based on your emotional state.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="about-section">
+            <h3>Data Source</h3>
+            <div class="about-block">
+                <div class="api-badge">
+                    <i class="fa-solid fa-database"></i>
+                    <div>
+                        <p class="api-name">Jikan API</p>
+                        <p class="api-desc">Unofficial MyAnimeList interface — real-time ratings, studios, episodes &amp; synopses.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</aside>
+<div id="aboutOverlay" class="about-overlay"></div>
+
+<!-- Root layout -->
+<div class="layout" id="layout">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+
+        <!-- Sidebar header (fixed top) -->
+        <div class="sidebar-top">
+            <div class="brand">
+                <span class="logo-mo">MO</span><span class="logo-rest">flix</span>
+            </div>
+            <button class="sidebar-collapse-btn" id="collapseBtn" title="Collapse sidebar">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+        </div>
+
+        <!-- Scrollable body -->
+        <div class="sidebar-body" id="sidebarBody">
+
+            <!-- Tabs -->
+            <div class="tab-row">
+                <button class="tab active" id="tabDiscover" data-view="discover">
+                    <i class="fa-solid fa-compass"></i>
+                    <span class="tab-label">Discover</span>
+                </button>
+                <button class="tab" id="tabWatchlist" data-view="watchlist">
+                    <i class="fa-solid fa-bookmark"></i>
+                    <span class="tab-label">Watchlist</span>
+                    <span id="watchlistBadge" class="wl-badge hidden">0</span>
+                </button>
+            </div>
+
+            <!-- Search section -->
+            <section class="sidebar-section">
+                <p class="section-eyebrow">Search</p>
+                <div class="input-group">
+                    <i class="fa-solid fa-magnifying-glass input-icon"></i>
+                    <input type="text" id="searchInput" placeholder="Anime title..." autocomplete="off">
+                    <button id="clearSearch" class="clear-btn hidden" aria-label="Clear search">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Mood section -->
+            <section class="sidebar-section">
+                <p class="section-eyebrow">Mood Filter</p>
+                <div class="mood-grid">
+                    <button class="mood-pill" data-mood="happy">✨ Happy</button>
+                    <button class="mood-pill" data-mood="sad">🌧️ Sad</button>
+                    <button class="mood-pill" data-mood="scared">😱 Thrilling</button>
+                    <button class="mood-pill" data-mood="adventurous">⚔️ Epic</button>
+                    <button class="mood-pill" data-mood="romantic">💖 Romance</button>
+                    <button class="mood-pill" data-mood="scifi">🚀 Sci-Fi</button>
+                </div>
+            </section>
+
+            <!-- Personality quiz -->
+            <section class="sidebar-section">
+                <p class="section-eyebrow">Personality Match</p>
+                <div class="quiz-grid">
+                    <select id="trait1" class="quiz-select">
+                        <option value="">Personality...</option>
+                        <option value="brave">🦸 Brave</option>
+                        <option value="smart">🧠 Smart</option>
+                        <option value="calm">😌 Calm</option>
+                        <option value="energetic">⚡ Energetic</option>
+                    </select>
+                    <select id="trait2" class="quiz-select">
+                        <option value="">Style...</option>
+                        <option value="leader">👑 Leader</option>
+                        <option value="strategist">♟ Strategist</option>
+                        <option value="friendly">😊 Friendly</option>
+                        <option value="independent">🔥 Independent</option>
+                    </select>
+                </div>
+                <button id="personalityBtn" class="btn-outline full-width">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Find My Match
+                </button>
+                <p id="personalityResult" class="personality-hint"></p>
+            </section>
+
+            <!-- Quick actions -->
+            <section class="sidebar-section">
+                <button id="searchBtn" class="btn-primary full-width">
+                    <i class="fa-solid fa-magnifying-glass"></i> Discover
+                </button>
+                <button id="rouletteBtn" class="btn-roulette full-width">
+                    <i class="fa-solid fa-dice"></i> Click to give you a random movie
+                </button>
+            </section>
+
+            <!-- Recently viewed -->
+            <section class="sidebar-section" id="recentSection" style="display:none;">
+                <p class="section-eyebrow">Recently Viewed</p>
+                <div id="recentList" class="recent-list"></div>
+            </section>
+
+        </div>
+
+        <!-- Sidebar footer (fixed bottom) -->
+        <div class="sidebar-footer">
+            <button id="aboutBtn" class="footer-btn">
+                <i class="fa-solid fa-circle-info"></i>
+                <span class="tab-label">About</span>
+            </button>
+            <div class="footer-credit">IPT101 © 2026</div>
+        </div>
+
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main" id="main">
+
+        <!-- Topbar -->
+        <div class="topbar">
+            <button class="hamburger" id="hamburger" aria-label="Toggle sidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="topbar-center">
+                <h1 id="sectionTitle" class="section-title">🔥 Trending Now</h1>
+            </div>
+
+            <div class="topbar-right">
+                <!-- Sort -->
+                <div class="sort-group">
+                    <label class="sort-label" for="sortSelect">Sort</label>
+                    <select id="sortSelect" class="sort-select">
+                        <option value="popularity">Popular</option>
+                        <option value="score">Top Rated</option>
+                        <option value="start_date">Newest</option>
+                    </select>
+                </div>
+                <!-- View toggle -->
+                <div class="view-toggle">
+                    <button class="view-btn active" id="viewGrid" title="Grid view"><i class="fa-solid fa-grip"></i></button>
+                    <button class="view-btn" id="viewList" title="List view"><i class="fa-solid fa-list"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Genre chips -->
+        <div class="chips-bar">
+            <button class="chip chip-all active" data-genre-id="">All</button>
+            <button class="chip" data-genre-id="1">Action</button>
+            <button class="chip" data-genre-id="4">Comedy</button>
+            <button class="chip" data-genre-id="8">Drama</button>
+            <button class="chip" data-genre-id="14">Horror</button>
+            <button class="chip" data-genre-id="2">Adventure</button>
+            <button class="chip" data-genre-id="22">Romance</button>
+            <button class="chip" data-genre-id="24">Sci-Fi</button>
+            <button class="chip" data-genre-id="10">Fantasy</button>
+            <button class="chip" data-genre-id="7">Mystery</button>
+        </div>
+
+        <!-- States -->
+        <div id="loadingState" class="state-view hidden">
+            <div class="skeleton-grid" id="skeletonGrid"></div>
+        </div>
+
+        <div id="errorState" class="state-view hidden">
+            <div class="error-card">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <h3>Something went wrong</h3>
+                <p id="errorText">Could not fetch anime data.</p>
+                <button id="retryBtn" class="btn-primary" style="margin-top:16px;">Retry</button>
+            </div>
+        </div>
+
+        <div id="emptyState" class="state-view hidden">
+            <i class="fa-solid fa-face-sad-tear empty-icon"></i>
+            <h3>No results found</h3>
+            <p>Try a different search or mood.</p>
+        </div>
+
+        <div id="emptyWatchlist" class="state-view hidden">
+            <i class="fa-solid fa-bookmark empty-icon"></i>
+            <h3>Your watchlist is empty</h3>
+            <p>Tap the <i class="fa-solid fa-plus"></i> on any anime to save it here.</p>
+        </div>
+
+        <!-- Grid / List -->
+        <div id="animeGrid" class="anime-grid"></div>
+
+        <!-- Pagination -->
+        <div id="pagination" class="pagination hidden">
+            <button id="prevPage" class="page-btn" disabled>
+                <i class="fa-solid fa-chevron-left"></i> Prev
+            </button>
+            <span id="pageInfo" class="page-info">Page 1</span>
+            <button id="nextPage" class="page-btn">
+                Next <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+
+    </main>
+</div>
+
+<!-- Detail Modal -->
+<div id="detailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+        <button class="modal-close" id="modalClose" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div id="modalBody" class="modal-body"></div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
